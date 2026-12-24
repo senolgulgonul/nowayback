@@ -48,6 +48,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #card p{margin:0 0 12px}
 #card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 16px;margin:0 0 18px}
 #card dt{font-weight:700;color:var(--red)}#card dd{margin:0}.t{display:none}@media(pointer:coarse){.k{display:none}.t{display:block}}@media(max-height:760px){#card{padding:18px 26px}#card h1{font-size:44px;margin-bottom:8px}#card dl{gap:0 14px;margin-bottom:12px;font-size:17px;line-height:1.3}}
+#ver{margin-top:12px;font-size:15px;color:#5d5663}
 #go{background:var(--red);font-size:23px;min-height:54px;padding:0 32px;margin-right:14px}
 </style>
 <div id="menu"><div id="card">
@@ -55,6 +56,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 <p id="mp">There is no end. Kill as many as you can. Use headphones: you will hear them before you see them.</p>
 <dl id="keys"><dt class="k">Move</dt><dd class="k">WASD, or up and down arrows</dd><dt class="k">Sidestep</dt><dd class="k">A and D, or Ctrl with left and right arrows</dd><dt class="k">Look</dt><dd class="k">Mouse, or left and right arrows</dd><dt class="k">Fire</dt><dd class="k">Click or Space</dd><dt class="k">Open</dt><dd class="k">X</dd><dt class="k">Mouse only</dt><dd class="k">Roll the wheel to walk, or hold it down. Right button opens doors; hold it and move the mouse to sidestep.</dd><dt class="t">Move</dt><dd class="t">Drag on the left half</dd><dt class="t">Look</dt><dd class="t">Drag on the right half</dd></dl>
 <button id="go">Enter</button><span id="best"></span>
+<div id="ver">v1.3, 24 December 2026</div>
 </div></div>
 <script>
 {
@@ -160,7 +162,7 @@ function push(o,r){const X=Math.floor(o.x),Y=Math.floor(o.y);for(let j=-1;j<2;j+
 // ---- creatures find their way and open doors
 let fid=0,flowT=0;
 function flow(){const id=++fid,q=[here()];q[0].fi=id;q[0].fd=0;for(let i=0;i<q.length;i++)for(const[a,b]of DIR){const n=at(q[i].x+a,q[i].y+b);if(n&&n.k!==WALL&&n.fi!==id){n.fi=id;n.fd=q[i].fd+1;q.push(n)}}return q}
-function sees(n){const dx=P.x-n.x,dy=P.y-n.y,d=Math.hypot(dx,dy),k=Math.ceil(d*5);for(let i=1;i<k;i++)if(solid(Math.floor(n.x+dx*i/k),Math.floor(n.y+dy*i/k)))return false;return true}
+function sees(n){const dx=P.x-n.x,dy=P.y-n.y,d=Math.hypot(dx,dy),k=Math.ceil(d*24);for(let i=1;i<k;i++)if(solid(Math.floor(n.x+dx*i/k),Math.floor(n.y+dy*i/k)))return false;return true}
 function heading(n){const c=at(Math.floor(n.x),Math.floor(n.y));if(n.see||!c||c.fi!==fid)return[P.x-n.x,P.y-n.y];let b=c;for(const[i,j]of DIR){const m=at(c.x+i,c.y+j);if(m&&m.fi===fid&&m.fd<b.fd)b=m}
  if(b.k===DOOR&&!b.op){b.op=1;snd({n:1,f:700,f2:130,t:.45,v:.3*near(b.x+.5,b.y+.5),pan:side(b.x+.5,b.y+.5)})}return[b.x+.5-n.x,b.y+.5-n.y]}
 function arrive(q){G.next=gap();if(alive()>=most())return;const o=q.filter(c=>c.k===FLOOR&&c.fd>=6&&c.fd<=13&&now-c.s>.35);if(!o.length||R()<.35){
@@ -233,11 +235,11 @@ function step(dt){
  for(const n of ents){n.hit=Math.max(0,n.hit-dt*6);if(n.die){n.die+=dt*1.7;continue}const E=EN[n.t];let dx=P.x-n.x,dy=P.y-n.y;const d=Math.hypot(dx,dy)||1;
   if(E){n.cd-=dt;if((n.lk=(n.lk||0)-dt)<=0){n.lk=.12+R()*.08;const was=n.see;n.see=sees(n);if(n.see&&!was&&!n.met){n.met=1;n.vo=3+R()*3;voice(n,1.4,1.15)}}
    if((n.vo-=dt)<=0){n.vo=2.6+R()*3.6;voice(n)}if((n.st-=dt)<=0&&n.t!=='spit'){const B=n.t==='brute';n.st=(B?.62:.46)/pace();if(d<9)snd({n:1,f:(B?170:330)*(n.see?1:.6),f2:60,t:B?.2:.1,v:(B?.5:.2)*near(n.x,n.y),pan:side(n.x,n.y)})}
-   const px0=dx/d,py0=dy/d;[dx,dy]=heading(n);const hd=Math.hypot(dx,dy)||1;dx*=d/hd;dy*=d/hd;const keep=n.t==='spit'&&n.see?(d<3?-1:d<4.5?0:1):d<1?0:1,wv=n.t==='spit'?Math.sin(now*1.3+n.p)*.7:0,v=E.sp*pace()*(n.hit>.3?.2:1);
+   const px0=dx/d,py0=dy/d;[dx,dy]=heading(n);const hd=Math.hypot(dx,dy)||1;dx*=d/hd;dy*=d/hd;const keep=n.t==='spit'&&n.see?(d<3?-1:d<4.5?0:1):d<1&&n.see?0:1,wv=n.t==='spit'?Math.sin(now*1.3+n.p)*.7:0,v=E.sp*pace()*(n.hit>.3?.2:1);
    n.x+=(dx/d*keep-dy/d*wv)*v*dt;n.y+=(dy/d*keep+dx/d*wv)*v*dt;for(const o of ents)if(o!==n&&EN[o.t]&&!o.die){const a=n.x-o.x,b=n.y-o.y,q=Math.hypot(a,b);if(q<.6&&q>.001){n.x+=a/q*dt;n.y+=b/q*dt}}push(n,.3);
    if(n.cd<=0){if(n.t==='spit'){ // half a second of warning, then a bolt slow enough to sidestep
     if(!n.chg){if(d<11&&n.see){n.chg=.55;snd({f:260,f2:980,t:.5,v:.16*near(n.x,n.y)+.02,w:'triangle',pan:side(n.x,n.y)})}}
-    else if((n.chg-=dt)<=0){n.chg=0;n.cd=(2.2+R()*1.1)/pace();if(n.see){add('bolt',n.x+px0*.4,n.y+py0*.4,{vx:px0*2.7,vy:py0*2.7});snd({f:640,f2:200,t:.2,v:.08,w:'sine',pan:side(n.x,n.y)})}}}else if(d<1.25&&n.see){n.cd=n.t==='brute'?1.3:.9;voice(n,1.2,1.4);hurt(E.dmg)}}}
+    else if((n.chg-=dt)<=0){n.chg=0;n.cd=(2.2+R()*1.1)/pace();if(n.see){add('bolt',n.x+px0*.4,n.y+py0*.4,{vx:px0*2.7,vy:py0*2.7});snd({f:640,f2:200,t:.2,v:.08,w:'sine',pan:side(n.x,n.y)})}}}else if(d<1.25&&(n.see=sees(n))){n.cd=n.t==='brute'?1.3:.9;voice(n,1.2,1.4);hurt(E.dmg)}}}
   else if(n.t==='bolt'){n.x+=n.vx*dt;n.y+=n.vy*dt;if(d<.32){n.gone=1;hurt(EN.spit.dmg)}else if(solid(Math.floor(n.x),Math.floor(n.y)))n.gone=1}
   else if(d<.65){if(n.t==='med'&&G.hp>=100)continue;n.gone=1;snd({f:520,f2:1040,t:.16,v:.09,w:'triangle'});
    if(n.t==='med')G.hp=Math.min(100,G.hp+25);else G.am+=8;}}
