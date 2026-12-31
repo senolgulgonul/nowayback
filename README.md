@@ -23,21 +23,21 @@ On a phone, open the game's page and choose **Add to Home screen** (Share menu o
 | Open doors | X | Right button |
 | Pause | P or Esc | Esc |
 
-On a phone, the way you hold it picks the controls.
+On a phone there are no buttons to aim for: one thumb is a joystick and the other fires.
 
-| | Upright, one thumb | Sideways, two thumbs |
+| | Upright | Sideways |
 |---|---|---|
-| Move | Drag up or down, anywhere | Drag on the left half |
-| Sidestep | | Drag left or right on the left half |
-| Look | Drag left or right; hold to the side to keep turning | Drag on the right half |
-| Fire | Tap. Tap, then hold, to keep firing | Fire button; drag on it to aim |
-| Open doors | Walk into the door, or tap | Open button, shown when you face a door |
+| Walk | Drag up or down, anywhere | Right thumb: drag up or down |
+| Turn | Drag left or right; hold to the side to keep turning | Right thumb: drag left or right |
+| Fire | Tap, or hold a second finger anywhere. With one thumb: tap, then hold | Left thumb: tap or hold |
+| Doors | Walk into them | Walk into them |
 | Pause | Pause button | Pause button |
 
 ## Good to know
 
-- Every 10 kills, more of them come, and they come faster.
-- Creatures do not drop shells. You have to go and find them.
+- Every 25 kills, a few more of them come. After 125 kills it gets no harder, so a careful player can go on for hours.
+- Every creature you kill drops something where it falls: shells or health, you never know which. The big red ones drop more. Walk over it to take it.
+- Kills alone will not keep the gun full. Rooms hold more shells, and you can carry 50.
 - Out of shells? You can still swing the gun.
 - When a floating eye flashes white, step sideways.
 
@@ -45,6 +45,11 @@ On a phone, the way you hold it picks the controls.
 
 The version is shown on the start, pause and game over screens.
 
+- **1.9** (31 December 2026): what a creature drops and what a room holds is pure luck, whatever state you are in
+- **1.8** (31 December 2026): every kill drops shells or health, less of both lying around in rooms, 50 shells at most
+- **1.7** (31 December 2026): gets harder much more slowly and then levels off, more shells and health when you run low
+- **1.6** (31 December 2026): phones: no more buttons, sideways the right thumb moves and the left fires, doors open as you walk into them, a natural picture shape when upright
+- **1.5** (31 December 2026): holding the phone upright, a second finger fires while the first one walks
 - **1.4** (31 December 2026): made for phones: one thumb upright or two thumbs sideways, new screen layout, full screen, smoother on slower phones, can be added to the home screen and played offline
 - **1.3** (24 December 2026): version number on screen
 - **1.2** (24 December 2026): creatures can no longer hit you around the corner of a wall

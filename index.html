@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>No Way Back</title>
-<meta name="claude:search" content="An endless retro first-person shooter in a maze of brick, tile and steel. Players walk through doors and halls, shoot creatures with a pump shotgun and survive as long as they can; the score is the number of kills. Every ten kills more creatures come, faster, as in Tetris, and they are heard growling before they are seen. Pixelated raycaster look fading into white fog. Doom-like, boomer shooter, survival, infinite maze.">
+<meta name="claude:search" content="An endless retro first-person shooter in a maze of brick, tile and steel. Players walk through doors and halls, shoot creatures with a pump shotgun and survive as long as they can; the score is the number of kills. More creatures come slowly as the kills add up, and they are heard growling before they are seen. Pixelated raycaster look fading into white fog. Doom-like, boomer shooter, survival, infinite maze.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17131a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,22 +38,26 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #top{position:fixed;left:calc(14px + var(--sl));top:calc(14px + var(--st));display:flex;gap:8px;align-items:center}
 @media(max-width:560px){#top{flex-direction:column;align-items:flex-start!important}}
 #top button{min-height:44px;font-size:16px;padding:0 13px}
-#touch,#stick{display:none}
-#touch button{position:fixed;right:calc(22px + var(--sr));width:96px;height:96px;border-radius:50%;padding:0}
-#fire{bottom:calc(var(--bar) + 18px);background:#c8102ecc}#use{bottom:calc(var(--bar) + 126px)}
-#stick{position:fixed;left:0;top:0;width:100px;height:100px;margin:-50px;border:2px solid #ffffff73;border-radius:50%;pointer-events:none}
+#pad,#stick{display:none}
+#stick{position:fixed;left:0;top:0;width:100px;height:100px;margin:-50px;border:2px solid #ffffff73;border-radius:50%;pointer-events:none;z-index:1}
 #knob{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:#ffffff59}
-/* phones: held sideways there are buttons for two thumbs, held upright the whole screen is the control */
+/* phones: held upright the picture keeps a natural shape and the space below it is for the thumb */
 @media (pointer:coarse){#top button{background:#17131a99}#stick.on{display:block}}
-@media (pointer:coarse) and (orientation:landscape){#touch{display:block}}
+@media (pointer:coarse) and (orientation:portrait){
+:root{--bh:72px;--pic:min(125vw,calc(100% - var(--bh) - 150px - var(--sb)))}
+#view,#hurt{height:var(--pic);bottom:auto}
+#bar{top:var(--pic);bottom:auto;height:var(--bh);padding-bottom:0}
+#pad{display:block;position:fixed;left:0;right:0;top:calc(var(--pic) + var(--bh));bottom:0;touch-action:none;background:radial-gradient(circle at 50% calc(50% - var(--sb)/2),#0000 48px,#ffffff38 49px 50px,#0000 51px) #17131a;border-top:1px solid #ffffff2e}
+#stick.on~#pad{background:#17131a}
+body:has(#menu:not([hidden])) #bar>div{opacity:0}}
 @media (pointer:coarse) and (max-height:500px){#bar div{display:flex;justify-content:center;align-items:center;gap:9px}#bar b{font-size:30px}}
 </style>
 <canvas id="view" aria-label="Game view"></canvas>
 <div id="hurt"></div>
 <div id="stick"><div id="knob"></div></div>
+<div id="pad"></div>
 <div id="play" hidden>
   <div id="top"><button id="pause">Pause</button><button id="mute">Sound on</button></div>
-  <div id="touch"><button id="use" hidden>Open</button><button id="fire">Fire</button></div>
 </div>
 <div id="bar"><div id="bh"><b id="hp">100</b><span>Health</span></div><div><b id="am">24</b><span>Shells</span></div><div><b id="ki">0</b><span>Kills</span></div></div>
 <style>
@@ -65,29 +69,31 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #card dt{font-weight:700;color:var(--red)}#card dd{margin:0}.tp,.tl{display:none}@media(pointer:coarse){.k{display:none}}@media(pointer:coarse) and (orientation:portrait){.tp{display:block}}@media(pointer:coarse) and (orientation:landscape){.tl{display:block}}@media(max-height:760px){#card{padding:18px 26px}#card h1{font-size:44px;margin-bottom:8px}#card dl{gap:0 14px;margin-bottom:12px;font-size:17px;line-height:1.3}}
 @media (pointer:coarse){#menu{padding:calc(16px + var(--st)) calc(clamp(16px,6vw,80px) + var(--sr)) 16px calc(clamp(16px,6vw,80px) + var(--sl));touch-action:pan-y}}
 @media (pointer:coarse) and (max-height:500px){#menu{padding-top:8px;padding-bottom:8px}#card{width:min(100%,640px);padding:12px 22px}#card h1{font-size:36px;margin-bottom:4px}#card p{margin-bottom:6px;font-size:17px;line-height:1.25}#card dl{margin-bottom:8px}#go{min-height:46px}#ver{margin-top:4px!important}}
+@media (pointer:coarse) and (orientation:portrait){#menu{inset:0;align-items:start}}
 #ver{margin-top:12px;font-size:15px;color:#5d5663}
 #go{background:var(--red);font-size:23px;min-height:54px;padding:0 32px;margin-right:14px}
 </style>
 <div id="menu"><div id="card">
 <h1 id="mt">No Way Back</h1>
 <p id="mp">There is no end. Kill as many as you can. Use headphones: you will hear them before you see them.</p>
-<dl id="keys"><dt class="k">Move</dt><dd class="k">WASD, or up and down arrows</dd><dt class="k">Sidestep</dt><dd class="k">A and D, or Ctrl with left and right arrows</dd><dt class="k">Look</dt><dd class="k">Mouse, or left and right arrows</dd><dt class="k">Fire</dt><dd class="k">Click or Space</dd><dt class="k">Open</dt><dd class="k">X</dd><dt class="k">Mouse only</dt><dd class="k">Roll the wheel to walk, or hold it down. Right button opens doors; hold it and move the mouse to sidestep.</dd><dt class="tp">Walk</dt><dd class="tp">Drag up or down, anywhere</dd><dt class="tp">Turn</dt><dd class="tp">Drag left or right</dd><dt class="tp">Fire</dt><dd class="tp">Tap. Tap, then hold, to keep firing.</dd><dt class="tp">Open</dt><dd class="tp">Walk into a door, or tap it</dd><dt class="tp">Two thumbs</dt><dd class="tp">Turn the phone sideways</dd><dt class="tl">Move</dt><dd class="tl">Drag on the left half</dd><dt class="tl">Look</dt><dd class="tl">Drag on the right half</dd><dt class="tl">Fire</dt><dd class="tl">Fire button. Drag on it to aim.</dd><dt class="tl">One thumb</dt><dd class="tl">Hold the phone upright</dd></dl>
+<dl id="keys"><dt class="k">Move</dt><dd class="k">WASD, or up and down arrows</dd><dt class="k">Sidestep</dt><dd class="k">A and D, or Ctrl with left and right arrows</dd><dt class="k">Look</dt><dd class="k">Mouse, or left and right arrows</dd><dt class="k">Fire</dt><dd class="k">Click or Space</dd><dt class="k">Open</dt><dd class="k">X</dd><dt class="k">Mouse only</dt><dd class="k">Roll the wheel to walk, or hold it down. Right button opens doors; hold it and move the mouse to sidestep.</dd><dt class="tp">Walk</dt><dd class="tp">Drag up or down, anywhere</dd><dt class="tp">Turn</dt><dd class="tp">Drag left or right</dd><dt class="tp">Fire</dt><dd class="tp">Tap, or hold a second finger anywhere</dd><dt class="tp">Doors</dt><dd class="tp">Walk into them</dd><dt class="tp">Two thumbs</dt><dd class="tp">Turn the phone sideways</dd><dt class="tl">Move</dt><dd class="tl">Right thumb: drag up or down to walk, left or right to turn</dd><dt class="tl">Fire</dt><dd class="tl">Left thumb: tap or hold</dd><dt class="tl">Doors</dt><dd class="tl">Walk into them</dd><dt class="tl">One thumb</dt><dd class="tl">Hold the phone upright</dd></dl>
 <button id="go">Enter</button><span id="best"></span>
-<div id="ver">v1.4, 31 December 2026</div>
+<div id="ver">v1.9, 31 December 2026</div>
 </div></div>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('view'),cx=cv.getContext('2d'),R=Math.random,PI=Math.PI,TAU=PI*2;
 const ri=(a,b)=>a+Math.floor(R()*(b-a+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const FAR=21,KEEP=8,FLOOR=0,WALL=1,DOOR=2,EXIT=3;
+const FAR=21,KEEP=8,MAX=50,FLOOR=0,WALL=1,DOOR=2,EXIT=3;
 let W,H,img,buf,zb,PL,F,now=0,last=0,mode='menu',best=0,muted=false;
 try{best=+localStorage.getItem('nby-kills')||0;muted=localStorage.getItem('nby-mute')==='1'}catch(e){}
 const COARSE=matchMedia('(pointer:coarse)'),PORT=matchMedia('(orientation:portrait)');
 let pixels=150000,cost=6,costN=0;
 function size(){const w=Math.max(200,cv.clientWidth),h=Math.max(160,cv.clientHeight),s=Math.sqrt(w*h/pixels);W=cv.width=Math.round(w/s);H=cv.height=Math.round(h/s);
- img=cx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W);PL=cl(.52*W/H,COARSE.matches?.55:.45,.85);F=W/2/PL}
-addEventListener('resize',()=>{size();if(P&&mode!=='play')draw()});size();
+ img=cx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W);PL=cl(.52*W/H,COARSE.matches?.6:.45,.85);F=W/2/PL}
+size();
 // Slower phones draw fewer, larger pixels instead of dropping frames.
+new ResizeObserver(()=>{size();if(P)draw()}).observe(cv);
 function tune(ms){cost+=(ms-cost)*.05;if(++costN<60)return;if(cost>10&&pixels>50000)pixels=Math.max(50000,pixels*.75);else if(cost<4&&pixels<150000)pixels=Math.min(150000,pixels*1.25);else return;costN=0;size()}
 
 // ---- textures, all drawn by code (64x64, ABGR)
@@ -122,6 +128,7 @@ const SP={
  bolt:spr(({e})=>{e('#d81e7a',32,32,20,20);e('#ff7ab8',31,31,14,14);e('#fff',29,29,7,7)}),
  med:spr(({p,e})=>{p('#b9c0c8',10,38,54,38,54,62,10,62);p('#fff',10,38,50,38,50,60,10,60);e('#c8102e',25,47,5.5,5);e('#c8102e',35,47,5.5,5);p('#c8102e',19.6,49,40.4,49,30,59)}),
  ammo:spr(({p})=>{for(let i=0;i<4;i++){const x=12+i*11;p('#8f1c2e',x,40,x+8,40,x+8,57,x,57);p('#d8283f',x,40,x+4,40,x+4,57,x,57);p('#b88a2a',x,55,x+8,55,x+8,63,x,63);p('#ecc860',x,55,x+3,55,x+3,63,x,63)}}),
+ shell:spr(({p})=>{for(const x of[10,36]){p('#8f1c2e',x,22,x+18,22,x+18,52,x,52);p('#d8283f',x,22,x+9,22,x+9,52,x,52);p('#b88a2a',x-1,48,x+19,48,x+19,63,x-1,63);p('#ecc860',x-1,48,x+7,48,x+7,63,x-1,63)}}),
  mem:spr(({p,e})=>{e('#2a5bff40',32,34,28,28);p('#0c2fb0',32,10,52,22,52,46,32,58,12,46,12,22);p('#3f74ff',12,22,32,34,32,58,12,46);p('#a9c4ff',32,10,52,22,32,34,12,22);p('#fff',26,20,32,17,38,20,32,24)})};
 const EN={husk:{hp:60,sp:1.55,dmg:10,sc:1,pts:100},spit:{hp:42,sp:1,dmg:9,sc:.8,pts:150,z:.16},brute:{hp:185,sp:1.15,dmg:24,sc:1.12,pts:400}};
 
@@ -130,8 +137,8 @@ let map=new Map(),ents=[],bits=[],P,G;
 const key=(x,y)=>(x+5e5)*1e6+y+5e5,at=(x,y)=>map.get(key(x,y));
 const put=(x,y,k,o)=>{const q=key(x,y);if(!map.has(q))map.set(q,{k,x,y,tx:0,ax:0,o:0,op:0,s:now,sn:0,e:null,...o})};
 const fresh=()=>({hp:100,am:24,kills:0,doors:0,cool:0,flash:0,kick:0,hurt:0,next:9});
-// Pace works like Tetris: every 10 kills is a step. More creatures at once, sooner, quicker, nastier. It never ends.
-const lvl=()=>Math.floor(G.kills/10),most=()=>Math.min(20,3+lvl()),gap=()=>Math.max(.8,7*Math.pow(.86,lvl())),pace=()=>Math.min(1.9,1+lvl()*.045);
+// Every 25 kills is a step: more creatures at once, sooner, quicker, nastier. After five steps it stays there, so a careful player can go on for hours.
+const lvl=()=>Math.min(5,Math.floor(G.kills/25)),most=()=>3+lvl(),gap=()=>7*Math.pow(.95,lvl()),pace=()=>1+lvl()*.04;
 const alive=()=>{let n=0;for(const e of ents)if(EN[e.t]&&!e.die)n++;return n};
 const breed=()=>{const q=R(),n=lvl();return n>1&&q<Math.min(.4,.05+n*.03)?'brute':n>0&&q<.42+Math.min(.15,n*.02)?'spit':'husk'};
 function stamp(x,y,dx,dy,from){
@@ -150,8 +157,8 @@ function stamp(x,y,dx,dy,from){
  for(let a=2;a<D;a++)for(let b=lo;b<=hi;b++)spots.push([a,b]);
  const isP=(a,b)=>pil&&(a===2||a===D-2)&&(b===lo+1||b===hi-1);
  const pick=()=>{for(let i=0;i<9;i++){const s=spots.splice(ri(0,spots.length-1),1)[0];if(s&&!isP(...s))return s}return[D-1,fd]};
- if(G.on){const n=ri(0,1+Math.min(5,Math.floor(lvl()/2)))+(Wd*D>42?1:0);for(let i=0;i<n;i++)foe(w,...pick(),T);
-  if(R()<.42+(G.am<8?.35:0))w(...pick(),FLOOR,{tx:T,e:'ammo'});if(R()<.2+(G.hp<45?.3:0))w(...pick(),FLOOR,{tx:T,e:'med'})}
+ if(G.on){const n=ri(0,1)+(Wd*D>42?1:0);for(let i=0;i<n;i++)foe(w,...pick(),T);
+  if(R()<.35)w(...pick(),FLOOR,{tx:T,e:'ammo'});if(R()<.15)w(...pick(),FLOOR,{tx:T,e:'med'})}
  for(let a=0;a<D;a++){for(let b=lo;b<=hi;b++)w(a,b,isP(a,b)&&(a||b)?WALL:FLOOR,{tx:T});a===s1?portal(a,lo-1,ox):w(a,lo-1,WALL,{tx:T});a===s2?portal(a,hi+1,ox):w(a,hi+1,WALL,{tx:T})}
  for(let b=lo-1;b<=hi+1;b++){b===fd?portal(D,b,ax):w(D,b,WALL,{tx:T});w(-1,b,WALL,{tx:T})}}
 function foe(w,a,b,tx){w(a,b,FLOOR,{tx,e:breed()})}
@@ -215,7 +222,7 @@ function snd(o){if(muted||!ac||!nb)return;const n=ac.currentTime,g=ac.createGain
  if(o.pan!=null&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=o.pan;g.connect(p).connect(ac.destination)}else g.connect(ac.destination);s.start(n);s.stop(n+t)}
 
 // ---- controls
-const K={};let look=0,stick=null,drag=null,fireB=false,locked=false,midB=false,slideB=false,slide=0,walk=0;
+const K={};let look=0,drag=null,fireB=false,locked=false,midB=false,slideB=false,slide=0,walk=0;
 const KEYS={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'tl',ArrowRight:'tr',Space:'fire',ControlLeft:'mod',ControlRight:'mod',ShiftLeft:'mod',ShiftRight:'mod'};
 addEventListener('keydown',e=>{if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){if(mode==='play')pause();else if(mode==='pause'&&e.code==='KeyP')begin();return}
  if(mode!=='play')return;if(e.code==='KeyX'||e.code==='KeyE'||e.code==='Enter'){if(!e.repeat)use();e.preventDefault()}const k=KEYS[e.code];if(k){K[k]=1;e.preventDefault()}});
@@ -229,47 +236,47 @@ addEventListener('wheel',e=>{if(mode!=='play')return;e.preventDefault();const d=
 document.addEventListener('mousemove',e=>{if(locked&&mode==='play')turn(cl(e.movementX,-150,150),.0024)});
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&mode==='play')pause()});
 function lock(){try{const r=cv.requestPointerLock?.();r?.catch?.(()=>{})}catch(e){}}
-// Touch. Sideways: left thumb walks, right thumb looks, and the fire button can be dragged to aim.
-// Upright: one thumb does it all. Up and down walks, left and right turns, a tap fires or opens a door, tap then hold keeps firing.
+// Touch. One finger is a joystick: up and down walks, left and right turns. Another finger fires for as long as it is down.
+// Upright the first finger is the joystick, anywhere; a tap with it fires, tap then hold keeps firing. Sideways the right side is the joystick and the left side fires.
 let one=null,aim=null,want=0,tapT=-1e4;const SR=50,TR=100,TD=60;
 const foeAhead=()=>{const co=Math.cos(P.a),si=Math.sin(P.a);return ents.some(e=>{if(!EN[e.t]||e.die||!e.see)return false;const dx=e.x-P.x,dy=e.y-P.y,d=dx*co+dy*si;return d>.1&&Math.abs(dy*co-dx*si)/d<.3*EN[e.t].sc/d+.05})};
 const swipe=(dx,k)=>turn(dx,foeAhead()?k*.6:k),dead=v=>Math.abs(v)<.2?0:(v-Math.sign(v)*.2)/.8;
 const drawn=(x,y,kx,ky)=>{$('stick').className='on';$('stick').style.transform=`translate(${x}px,${y}px)`;$('knob').style.transform=`translate(${kx*32}px,${ky*32}px)`};
-function tap(){if(doorAhead()&&!foeAhead()){use();return false}want=.35;return true}
-cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;if(e.pointerType==='mouse'){if(!locked){lock();drag={id:e.pointerId,x:e.clientX}}return}
- try{cv.setPointerCapture(e.pointerId)}catch(_){}const id=e.pointerId,x=e.clientX,y=e.clientY;
- if(PORT.matches){if(one){tap();return}const again=e.timeStamp-tapT<300;one={id,x,ox:x,oy:y,sx:x,sy:y,px:x,py:y,t:e.timeStamp,far:0,hold:again&&tap()};drawn(x,y,0,0)}
- else if(x<innerWidth*.45&&!stick){stick={id,x,y,dx:0,dy:0};drawn(x,y,0,0)}else drag={id,x}});
-cv.addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY;
- if(stick?.id===e.pointerId){const a=x-stick.x,b=y-stick.y,q=Math.hypot(a,b);if(q>SR){stick.x+=a*(1-SR/q);stick.y+=b*(1-SR/q)}stick.dx=(x-stick.x)/SR;stick.dy=(y-stick.y)/SR;drawn(stick.x,stick.y,stick.dx,stick.dy)}
- else if(one?.id===e.pointerId){one.far=Math.max(one.far,Math.hypot(x-one.sx,y-one.sy));if(one.far>8)swipe(x-one.x,.0075);one.x=one.px=x;one.py=y;one.ox=cl(one.ox,x-TR,x+TR);one.oy=cl(one.oy,y-SR,y+SR)}
- else if(drag?.id===e.pointerId&&!locked){if(e.pointerType==='mouse')turn(x-drag.x,.0065);else swipe(x-drag.x,.0065);drag.x=x}});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const id=e.pointerId;if(drag?.id===id)drag=null;if(stick?.id===id){stick=null;$('stick').className=''}
- if(one?.id===id){const o=one;one=null;$('stick').className='';if(mode==='play'&&n==='pointerup'&&o.far<=8&&e.timeStamp-o.t<250&&(o.hold||tap()))tapT=e.timeStamp}
+for(const pane of[cv,$('pad'),$('bar')]){
+ pane.addEventListener('pointerdown',e=>{if(mode!=='play')return;if(e.pointerType==='mouse'){if(pane===cv&&!locked){lock();drag={id:e.pointerId,x:e.clientX}}return}
+  try{pane.setPointerCapture(e.pointerId)}catch(_){}const id=e.pointerId,x=e.clientX,y=e.clientY;
+  if(one||(!PORT.matches&&x<innerWidth*.45)){if(!aim){aim={id};want=.35;K.fire=1}return}
+  const hold=PORT.matches&&e.timeStamp-tapT<300;if(hold)want=.35;one={id,x,ox:x,oy:y,sx:x,sy:y,px:x,py:y,t:e.timeStamp,far:0,hold};drawn(x,y,0,0)});
+ pane.addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY;
+  if(one?.id===e.pointerId){one.far=Math.max(one.far,Math.hypot(x-one.sx,y-one.sy));if(one.far>8)swipe(x-one.x,.0075);one.x=one.px=x;one.py=y;one.ox=cl(one.ox,x-TR,x+TR);one.oy=cl(one.oy,y-SR,y+SR)}
+  else if(drag?.id===e.pointerId&&!locked){turn(x-drag.x,.0065);drag.x=x}});
+ // Without this a phone turns a tap into a mouse click as well.
+ pane.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})}
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{const id=e.pointerId;if(drag?.id===id)drag=null;
+ if(one?.id===id){const o=one;one=null;$('stick').className='';if(PORT.matches&&mode==='play'&&n==='pointerup'&&o.far<=8&&e.timeStamp-o.t<250){if(!o.hold)want=.35;tapT=e.timeStamp}}
  if(aim?.id===id){aim=null;K.fire=0}});
-$('fire').addEventListener('pointerdown',e=>{if(aim)return;aim={id:e.pointerId,x:e.clientX};want=.35;K.fire=1;try{$('fire').setPointerCapture(e.pointerId)}catch(_){}});
-$('fire').addEventListener('pointermove',e=>{if(aim?.id===e.pointerId){swipe(e.clientX-aim.x,.0065);aim.x=e.clientX}});
-$('use').addEventListener('pointerdown',()=>use());
-// Without this a phone turns a tap into a mouse click as well.
-for(const n of[cv,$('fire'),$('use')])n.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 PORT.addEventListener('change',()=>clear());
-// The upright thumb each frame: small moves turn directly, holding far to one side keeps turning.
+// The joystick each frame: small moves turn directly, holding far to one side keeps turning. Doors open as you walk into them.
 function thumb(dt){const o=one,a=o.px-o.ox;if(Math.abs(a)>TD)look+=Math.sign(a)*Math.min(1,(Math.abs(a)-TD)/(TR-TD))*2.4*dt;else o.ox+=a*Math.min(1,dt*1.5);
- const f=-dead((o.py-o.oy)/SR);drawn(o.ox,o.oy,a/TR,(o.py-o.oy)/SR);if(f>.4&&doorAhead()&&hit.d<1)use();return f}
-function clear(){for(const k in K)K[k]=0;look=slide=walk=want=0;stick=drag=one=aim=null;tapT=-1e4;$('stick').className='';fireB=midB=slideB=false}
+ const f=-dead((o.py-o.oy)/SR);drawn(o.ox,o.oy,a/TR,(o.py-o.oy)/SR);
+ if(f>.2&&doorAhead()&&hit.d<1.4)open(hit.c);else if(f)for(const[i,j]of DIR){const c=at(Math.floor(P.x)+i,Math.floor(P.y)+j);if(c?.k===DOOR&&!c.op&&P.vx*i+P.vy*j>.8)open(c)}
+ return f}
+function clear(){for(const k in K)K[k]=0;look=slide=walk=want=0;drag=one=aim=null;tapT=-1e4;$('stick').className='';fireB=midB=slideB=false}
 
 // ---- rules
 function hurt(d){if(mode!=='play')return;G.hp-=d;G.hurt=1;snd({f:170,f2:60,t:.25,v:.16,w:'sawtooth'});if(G.hp<=0){G.hp=0;over()}}
 function doorAhead(){cast(Math.cos(P.a),Math.sin(P.a));return hit.c&&hit.d<=2.3&&hit.c.k===DOOR&&!hit.c.op}
-function use(){if(mode!=='play')return;cast(Math.cos(P.a),Math.sin(P.a));const c=hit.c;if(!c||hit.d>2.3||c.k!==DOOR)return;
- if(!c.op){c.op=1;G.doors++;snd({n:1,f:900,f2:140,t:.45,v:.25});snd({f:90,f2:55,t:.4,v:.1})}}
-function kill(e){e.die=.001;G.kills++;voice(e,1.3,1.5);const q=R();if(q<(G.hp<50?.14:.06))add('med',e.x,e.y);for(let i=0;i<14;i++)bits.push({x:e.x,y:e.y,z:R()*.7,vx:(R()-.5)*3,vy:(R()-.5)*3,vz:R()*2.4,t:.7+R()*.4,c:R()<.5?0xff2e10c8:0xff3a1f2c})}
+function use(){if(mode!=='play')return;cast(Math.cos(P.a),Math.sin(P.a));const c=hit.c;if(!c||hit.d>2.3||c.k!==DOOR)return;open(c)}
+function open(c){if(!c.op){c.op=1;G.doors++;snd({n:1,f:900,f2:140,t:.45,v:.25});snd({f:90,f2:55,t:.4,v:.1})}}
+// Every creature leaves something where it falls, shells or health by the toss of a coin. The big ones leave more.
+function reward(e){const big=e.t==='brute',med=R()<.5;add(med?'med':'ammo',e.x,e.y,{n:med?(big?25:10):(big?3:2)})}
+function kill(e){e.die=.001;G.kills++;voice(e,1.3,1.5);reward(e);for(let i=0;i<14;i++)bits.push({x:e.x,y:e.y,z:R()*.7,vx:(R()-.5)*3,vy:(R()-.5)*3,vz:R()*2.4,t:.7+R()*.4,c:R()<.5?0xff2e10c8:0xff3a1f2c})}
 function shoot(){if(G.cool>0)return;want=0;const melee=G.am<1;G.cool=melee?.5:.72;G.kick=1;if(melee)snd({n:1,f:500,t:.12,v:.2});else{G.am--;G.flash=1;snd({n:1,f:3200,f2:110,t:.42,v:.5});snd({f:120,f2:38,t:.25,v:.25})}
  const co=Math.cos(P.a),si=Math.sin(P.a),T=[];for(const e of ents)if(EN[e.t]&&!e.die){const dx=e.x-P.x,dy=e.y-P.y,d=dx*co+dy*si;if(d>.1&&(!melee||d<1.6))T.push([d,(dy*co-dx*si)/d,e])}T.sort((a,b)=>a[0]-b[0]);
  for(let i=0;i<(melee?1:8);i++){const s=melee?0:(R()-.5)*.17;cast(co-si*s,si+co*s);const wall=hit.d;for(const[d,k,e]of T){if(e.die||d>wall)continue;if(Math.abs(k-s)<.3*EN[e.t].sc/d+(melee?.4:.015)){e.hp-=melee?22:12;e.hit=1;bits.push({x:e.x,y:e.y,z:.5,vx:(R()-.5)*2,vy:(R()-.5)*2,vz:1+R(),t:.5,c:0xff2e10c8});if(e.hp<=0)kill(e);break}}}}
 function step(dt){
  const up=one?thumb(dt):0,lr=(K.tr|0)-(K.tl|0),tn=(K.mod?0:lr*2.6*dt)+look;look=0;P.a=wrap(P.a+tn);
- let f=cl((K.f|0)-(K.b|0)+(midB?1:0)+Math.sign(walk),-1,1),s=cl((K.r|0)-(K.l|0)+(K.mod?lr:0)+slide,-1,1);walk=Math.abs(walk)<=dt?0:walk-Math.sign(walk)*dt;slide*=slideB?Math.exp(-3.5*dt):0;if(stick){f=-dead(stick.dy);s=dead(stick.dx)}else if(one)f=up;const m=Math.max(1,Math.hypot(f,s)),co=Math.cos(P.a),si=Math.sin(P.a),e=Math.min(1,dt*11);
+ let f=cl((K.f|0)-(K.b|0)+(midB?1:0)+Math.sign(walk),-1,1),s=cl((K.r|0)-(K.l|0)+(K.mod?lr:0)+slide,-1,1);walk=Math.abs(walk)<=dt?0:walk-Math.sign(walk)*dt;slide*=slideB?Math.exp(-3.5*dt):0;if(one)f=up;const m=Math.max(1,Math.hypot(f,s)),co=Math.cos(P.a),si=Math.sin(P.a),e=Math.min(1,dt*11);
  P.vx+=((co*f-si*s)/m*3.5-P.vx)*e;P.vy+=((si*f+co*s)/m*3.5-P.vy)*e;P.x+=P.vx*dt;P.y+=P.vy*dt;push(P,.27);here();
  const sp=Math.hypot(P.vx,P.vy),b0=P.b;P.b+=sp*dt*2.5;if(Math.floor(b0/PI)!==Math.floor(P.b/PI)&&sp>1)snd({n:1,f:260,t:.09,v:.12});
  for(const c of map.values())if(c.op&&c.o<1)c.o=Math.min(1,c.o+dt*2.4);
@@ -283,8 +290,8 @@ function step(dt){
     if(!n.chg){if(d<11&&n.see){n.chg=.55;snd({f:260,f2:980,t:.5,v:.16*near(n.x,n.y)+.02,w:'triangle',pan:side(n.x,n.y)})}}
     else if((n.chg-=dt)<=0){n.chg=0;n.cd=(2.2+R()*1.1)/pace();if(n.see){add('bolt',n.x+px0*.4,n.y+py0*.4,{vx:px0*2.7,vy:py0*2.7});snd({f:640,f2:200,t:.2,v:.08,w:'sine',pan:side(n.x,n.y)})}}}else if(d<1.25&&(n.see=sees(n))){n.cd=n.t==='brute'?1.3:.9;voice(n,1.2,1.4);hurt(E.dmg)}}}
   else if(n.t==='bolt'){n.x+=n.vx*dt;n.y+=n.vy*dt;if(d<.32){n.gone=1;hurt(EN.spit.dmg)}else if(solid(Math.floor(n.x),Math.floor(n.y)))n.gone=1}
-  else if(d<.65){if(n.t==='med'&&G.hp>=100)continue;n.gone=1;snd({f:520,f2:1040,t:.16,v:.09,w:'triangle'});
-   if(n.t==='med')G.hp=Math.min(100,G.hp+25);else G.am+=8;}}
+  else if(d<.65){if(n.t==='med'?G.hp>=100:G.am>=MAX)continue;n.gone=1;snd({f:520,f2:1040,t:.16,v:.09,w:'triangle'});
+   if(n.t==='med')G.hp=Math.min(100,G.hp+(n.n||25));else G.am=Math.min(MAX,G.am+(n.n||8));}}
  ents=ents.filter(n=>!n.gone&&n.die<1);
  if((flowT-=dt)<=0){flowT=.2;const q=flow();if((G.next-=.2)<=0)arrive(q)}}
 
@@ -300,8 +307,8 @@ function draw(){
   const c=hit.c,T=c.k===DOOR?DT.t:c.k===EXIT?ET.t:hit.side?WT[c.tx].d:WT[c.tx].t,u=cl(Math.floor(hit.u*64),0,63),h=F/d,top=mid-h/2,s=Math.min(256,Math.round(lit(d)*fl)),y0=Math.max(0,Math.ceil(top)),y1=Math.min(H,Math.ceil(top+h)),st=64/h;
   let v=(y0-top)*st,o=y0*W+i;for(let y=y0;y<y1;y++,v+=st,o+=W)buf[o]=mix(T[(v&63)<<6|u],s)}
  const L=[];for(const e of ents){const dx=e.x-P.x,dy=e.y-P.y,d=dx*co+dy*si;if(d>.15&&d<FAR)L.push([d,(dy*co-dx*si)/d,e])}L.sort((a,b)=>b[0]-a[0]);
- for(const[d,k,e]of L){const E=EN[e.t],sc=E?E.sc*.92:e.t==='bolt'?.3:e.t==='mem'?.42:.42,z=(E?.z||0)+(e.t==='bolt'?.36:e.t==='mem'?.2+Math.sin(now*3)*.04:0)+(e.t==='spit'?Math.sin(now*2.4+e.p)*.05:0);
-  const h=F*sc/d,X=W/2*(1+k/PL),bot=mid+F*(.5-z)/d,T=SP[e.t],s=e.t==='bolt'?256:lit(d),flip=E&&e.t!=='spit'&&Math.floor(now*3.2+e.p)%2;
+ for(const[d,k,e]of L){const E=EN[e.t],sc=E?E.sc*.92:e.t==='bolt'?.3:e.n<11?.3:.42,z=(E?.z||0)+(e.t==='bolt'?.36:e.t==='mem'?.2+Math.sin(now*3)*.04:0)+(e.t==='spit'?Math.sin(now*2.4+e.p)*.05:0);
+  const h=F*sc/d,X=W/2*(1+k/PL),bot=mid+F*(.5-z)/d,T=SP[e.n===2?'shell':e.t],s=e.t==='bolt'?256:lit(d),flip=E&&e.t!=='spit'&&Math.floor(now*3.2+e.p)%2;
   const x0=Math.floor(X-h/2),y0=Math.floor(bot-h),st=64/h;
   for(let x=Math.max(0,x0),xe=Math.min(W,x0+h);x<xe;x++){if(d>zb[x])continue;let u=cl(Math.floor((x-x0)*st),0,63);if(flip)u=63-u;for(let y=Math.max(0,y0),ye=Math.min(H,y0+h);y<ye;y++){const v=cl(Math.floor((y-y0)*st),0,63),p=T[v<<6|u];if(p>>>24<120||(e.die&&NOI[v<<6|u]<e.die))continue;buf[y*W+x]=e.hit>.5||(e.chg>0&&Math.floor(now*12)%2)?0xffffffff:mix(p,s)}}}
  for(const b of bits){const dx=b.x-P.x,dy=b.y-P.y,d=dx*co+dy*si;if(d<.2||d>FAR)continue;const X=Math.floor(W/2*(1+(dy*co-dx*si)/d/PL)),Y=Math.floor(mid+F*(.5-b.z)/d),q=Math.max(1,Math.round(F*.03/d));if(X<0||X>=W||d>zb[X])continue;for(let y=Math.max(0,Y);y<Math.min(H,Y+q);y++)for(let x=X;x<Math.min(W,X+q);x++)buf[y*W+x]=b.c}
@@ -312,7 +319,7 @@ function gun(){const u=Math.min(H/300,W/230),mv=Math.min(1,Math.hypot(P.vx,P.vy)
  const X=Math.round(W/2+Math.cos(P.b/2)*9*u*mv),Y=Math.round(H-165*u+(2+Math.abs(Math.sin(P.b/2))*7*mv+G.kick*20)*u);cx.imageSmoothingEnabled=false;
  if(fr===1){const z=(.75+G.flash*.45)*u,l=G.am%2?1:-1;cx.save();cx.translate(X+-1*u,Y+20*u);cx.scale(l*z,z);cx.drawImage(FLS,-60,-42);cx.restore()}
  cx.drawImage(GUN,0,fr*165,300,165,Math.round(X-150*u),Y,Math.round(300*u),Math.round(165*u))}
-let hudT=0;function hud(){$('hp').textContent=Math.ceil(G.hp);$('am').textContent=G.am;$('ki').textContent=G.kills;$('bh').className=G.hp<30?'bad':'';if(COARSE.matches)$('use').hidden=!doorAhead()}
+let hudT=0;function hud(){$('hp').textContent=Math.ceil(G.hp);$('am').textContent=G.am;$('ki').textContent=G.kills;$('bh').className=G.hp<30?'bad':'';}
 
 // ---- flow
 function show(m){mode=m;const p=m==='play';$('menu').hidden=p;$('play').hidden=!p;if(!p){clear();lamp?.release();lamp=null;if(document.pointerLockElement)document.exitPointerLock()}$('best').textContent=best?'Best '+best+(best===1?' kill':' kills'):''}
