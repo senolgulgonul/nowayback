@@ -44,6 +44,7 @@ On a phone there are no buttons to aim for: one thumb is a joystick and the othe
 
 The version is shown on the start, pause and game over screens.
 
+- **1.13** (1 January 2027): a new room holds three creatures at most, the rest come one by one through the halls
 - **1.12** (31 December 2026): gets harder every 10 kills again, creatures drop no shells and only now and then some health, more shells in rooms
 - **1.11** (31 December 2026): creatures drop much less health
 - **1.10** (31 December 2026): creatures drop fewer shells and less health
