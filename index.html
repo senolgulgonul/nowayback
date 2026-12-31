@@ -78,7 +78,7 @@ body:has(#menu:not([hidden])) #bar>div{opacity:0}}
 <p id="mp">There is no end. Kill as many as you can. Use headphones: you will hear them before you see them.</p>
 <dl id="keys"><dt class="k">Move</dt><dd class="k">WASD, or up and down arrows</dd><dt class="k">Sidestep</dt><dd class="k">A and D, or Ctrl with left and right arrows</dd><dt class="k">Look</dt><dd class="k">Mouse, or left and right arrows</dd><dt class="k">Fire</dt><dd class="k">Click or Space</dd><dt class="k">Open</dt><dd class="k">X</dd><dt class="k">Mouse only</dt><dd class="k">Roll the wheel to walk, or hold it down. Right button opens doors; hold it and move the mouse to sidestep.</dd><dt class="tp">Walk</dt><dd class="tp">Drag up or down, anywhere</dd><dt class="tp">Turn</dt><dd class="tp">Drag left or right</dd><dt class="tp">Fire</dt><dd class="tp">Tap, or hold a second finger anywhere</dd><dt class="tp">Doors</dt><dd class="tp">Walk into them</dd><dt class="tp">Two thumbs</dt><dd class="tp">Turn the phone sideways</dd><dt class="tl">Move</dt><dd class="tl">Right thumb: drag up or down to walk, left or right to turn</dd><dt class="tl">Fire</dt><dd class="tl">Left thumb: tap or hold</dd><dt class="tl">Doors</dt><dd class="tl">Walk into them</dd><dt class="tl">One thumb</dt><dd class="tl">Hold the phone upright</dd></dl>
 <button id="go">Enter</button><span id="best"></span>
-<div id="ver">v1.10, 31 December 2026</div>
+<div id="ver">v1.11, 31 December 2026</div>
 </div></div>
 <script>
 {
@@ -270,7 +270,7 @@ function doorAhead(){cast(Math.cos(P.a),Math.sin(P.a));return hit.c&&hit.d<=2.3&
 function use(){if(mode!=='play')return;cast(Math.cos(P.a),Math.sin(P.a));const c=hit.c;if(!c||hit.d>2.3||c.k!==DOOR)return;open(c)}
 function open(c){if(!c.op){c.op=1;G.doors++;snd({n:1,f:900,f2:140,t:.45,v:.25});snd({f:90,f2:55,t:.4,v:.1})}}
 // Every creature leaves something where it falls, shells or health by the toss of a coin. The big ones leave more.
-function reward(e){const big=e.t==='brute',med=R()<.5;add(med?'med':'ammo',e.x,e.y,{n:med?(big?15:5):(big?2:1)})}
+function reward(e){const big=e.t==='brute',med=R()<.5;add(med?'med':'ammo',e.x,e.y,{n:big?2:1})}
 function kill(e){e.die=.001;G.kills++;voice(e,1.3,1.5);reward(e);for(let i=0;i<14;i++)bits.push({x:e.x,y:e.y,z:R()*.7,vx:(R()-.5)*3,vy:(R()-.5)*3,vz:R()*2.4,t:.7+R()*.4,c:R()<.5?0xff2e10c8:0xff3a1f2c})}
 function shoot(){if(G.cool>0)return;want=0;const melee=G.am<1;G.cool=melee?.5:.72;G.kick=1;if(melee)snd({n:1,f:500,t:.12,v:.2});else{G.am--;G.flash=1;snd({n:1,f:3200,f2:110,t:.42,v:.5});snd({f:120,f2:38,t:.25,v:.25})}
  const co=Math.cos(P.a),si=Math.sin(P.a),T=[];for(const e of ents)if(EN[e.t]&&!e.die){const dx=e.x-P.x,dy=e.y-P.y,d=dx*co+dy*si;if(d>.1&&(!melee||d<1.6))T.push([d,(dy*co-dx*si)/d,e])}T.sort((a,b)=>a[0]-b[0]);
@@ -309,7 +309,7 @@ function draw(){
   let v=(y0-top)*st,o=y0*W+i;for(let y=y0;y<y1;y++,v+=st,o+=W)buf[o]=mix(T[(v&63)<<6|u],s)}
  const L=[];for(const e of ents){const dx=e.x-P.x,dy=e.y-P.y,d=dx*co+dy*si;if(d>.15&&d<FAR)L.push([d,(dy*co-dx*si)/d,e])}L.sort((a,b)=>b[0]-a[0]);
  for(const[d,k,e]of L){const E=EN[e.t],sc=E?E.sc*.92:e.t==='bolt'?.3:e.n<11?.3:.42,z=(E?.z||0)+(e.t==='bolt'?.36:e.t==='mem'?.2+Math.sin(now*3)*.04:0)+(e.t==='spit'?Math.sin(now*2.4+e.p)*.05:0);
-  const h=F*sc/d,X=W/2*(1+k/PL),bot=mid+F*(.5-z)/d,T=SP[e.n===1?'shell':e.n===2?'shells':e.t],s=e.t==='bolt'?256:lit(d),flip=E&&e.t!=='spit'&&Math.floor(now*3.2+e.p)%2;
+  const h=F*sc/d,X=W/2*(1+k/PL),bot=mid+F*(.5-z)/d,T=SP[e.t==='ammo'&&e.n?(e.n>1?'shells':'shell'):e.t],s=e.t==='bolt'?256:lit(d),flip=E&&e.t!=='spit'&&Math.floor(now*3.2+e.p)%2;
   const x0=Math.floor(X-h/2),y0=Math.floor(bot-h),st=64/h;
   for(let x=Math.max(0,x0),xe=Math.min(W,x0+h);x<xe;x++){if(d>zb[x])continue;let u=cl(Math.floor((x-x0)*st),0,63);if(flip)u=63-u;for(let y=Math.max(0,y0),ye=Math.min(H,y0+h);y<ye;y++){const v=cl(Math.floor((y-y0)*st),0,63),p=T[v<<6|u];if(p>>>24<120||(e.die&&NOI[v<<6|u]<e.die))continue;buf[y*W+x]=e.hit>.5||(e.chg>0&&Math.floor(now*12)%2)?0xffffffff:mix(p,s)}}}
  for(const b of bits){const dx=b.x-P.x,dy=b.y-P.y,d=dx*co+dy*si;if(d<.2||d>FAR)continue;const X=Math.floor(W/2*(1+(dy*co-dx*si)/d/PL)),Y=Math.floor(mid+F*(.5-b.z)/d),q=Math.max(1,Math.round(F*.03/d));if(X<0||X>=W||d>zb[X])continue;for(let y=Math.max(0,Y);y<Math.min(H,Y+q);y++)for(let x=X;x<Math.min(W,X+q);x++)buf[y*W+x]=b.c}

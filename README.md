@@ -45,6 +45,7 @@ On a phone there are no buttons to aim for: one thumb is a joystick and the othe
 
 The version is shown on the start, pause and game over screens.
 
+- **1.11** (31 December 2026): creatures drop much less health
 - **1.10** (31 December 2026): creatures drop fewer shells and less health
 - **1.9** (31 December 2026): what a creature drops and what a room holds is pure luck, whatever state you are in
 - **1.8** (31 December 2026): every kill drops shells or health, less of both lying around in rooms, 50 shells at most
