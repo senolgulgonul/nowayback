@@ -35,9 +35,8 @@ On a phone there are no buttons to aim for: one thumb is a joystick and the othe
 
 ## Good to know
 
-- Every 25 kills, a few more of them come. After 125 kills it gets no harder, so a careful player can go on for hours.
-- Every creature you kill drops something where it falls: shells or health, you never know which. The big red ones drop more. Walk over it to take it.
-- Kills alone will not keep the gun full. Rooms hold more shells, and you can carry 50.
+- Every 10 kills, more of them come, and they come faster.
+- Creatures do not drop shells. You have to go and find them.
 - Out of shells? You can still swing the gun.
 - When a floating eye flashes white, step sideways.
 
@@ -45,6 +44,7 @@ On a phone there are no buttons to aim for: one thumb is a joystick and the othe
 
 The version is shown on the start, pause and game over screens.
 
+- **1.12** (31 December 2026): gets harder every 10 kills again, creatures drop no shells and only now and then some health, more shells in rooms
 - **1.11** (31 December 2026): creatures drop much less health
 - **1.10** (31 December 2026): creatures drop fewer shells and less health
 - **1.9** (31 December 2026): what a creature drops and what a room holds is pure luck, whatever state you are in

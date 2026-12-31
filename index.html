@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>No Way Back</title>
-<meta name="claude:search" content="An endless retro first-person shooter in a maze of brick, tile and steel. Players walk through doors and halls, shoot creatures with a pump shotgun and survive as long as they can; the score is the number of kills. More creatures come slowly as the kills add up, and they are heard growling before they are seen. Pixelated raycaster look fading into white fog. Doom-like, boomer shooter, survival, infinite maze.">
+<meta name="claude:search" content="An endless retro first-person shooter in a maze of brick, tile and steel. Players walk through doors and halls, shoot creatures with a pump shotgun and survive as long as they can; the score is the number of kills. Every ten kills more creatures come, faster, as in Tetris, and they are heard growling before they are seen. Pixelated raycaster look fading into white fog. Doom-like, boomer shooter, survival, infinite maze.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17131a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -78,13 +78,13 @@ body:has(#menu:not([hidden])) #bar>div{opacity:0}}
 <p id="mp">There is no end. Kill as many as you can. Use headphones: you will hear them before you see them.</p>
 <dl id="keys"><dt class="k">Move</dt><dd class="k">WASD, or up and down arrows</dd><dt class="k">Sidestep</dt><dd class="k">A and D, or Ctrl with left and right arrows</dd><dt class="k">Look</dt><dd class="k">Mouse, or left and right arrows</dd><dt class="k">Fire</dt><dd class="k">Click or Space</dd><dt class="k">Open</dt><dd class="k">X</dd><dt class="k">Mouse only</dt><dd class="k">Roll the wheel to walk, or hold it down. Right button opens doors; hold it and move the mouse to sidestep.</dd><dt class="tp">Walk</dt><dd class="tp">Drag up or down, anywhere</dd><dt class="tp">Turn</dt><dd class="tp">Drag left or right</dd><dt class="tp">Fire</dt><dd class="tp">Tap, or hold a second finger anywhere</dd><dt class="tp">Doors</dt><dd class="tp">Walk into them</dd><dt class="tp">Two thumbs</dt><dd class="tp">Turn the phone sideways</dd><dt class="tl">Move</dt><dd class="tl">Right thumb: drag up or down to walk, left or right to turn</dd><dt class="tl">Fire</dt><dd class="tl">Left thumb: tap or hold</dd><dt class="tl">Doors</dt><dd class="tl">Walk into them</dd><dt class="tl">One thumb</dt><dd class="tl">Hold the phone upright</dd></dl>
 <button id="go">Enter</button><span id="best"></span>
-<div id="ver">v1.11, 31 December 2026</div>
+<div id="ver">v1.12, 31 December 2026</div>
 </div></div>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('view'),cx=cv.getContext('2d'),R=Math.random,PI=Math.PI,TAU=PI*2;
 const ri=(a,b)=>a+Math.floor(R()*(b-a+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const FAR=21,KEEP=8,MAX=50,FLOOR=0,WALL=1,DOOR=2,EXIT=3;
+const FAR=21,KEEP=8,FLOOR=0,WALL=1,DOOR=2,EXIT=3;
 let W,H,img,buf,zb,PL,F,now=0,last=0,mode='menu',best=0,muted=false;
 try{best=+localStorage.getItem('nby-kills')||0;muted=localStorage.getItem('nby-mute')==='1'}catch(e){}
 const COARSE=matchMedia('(pointer:coarse)'),PORT=matchMedia('(orientation:portrait)');
@@ -128,8 +128,6 @@ const SP={
  bolt:spr(({e})=>{e('#d81e7a',32,32,20,20);e('#ff7ab8',31,31,14,14);e('#fff',29,29,7,7)}),
  med:spr(({p,e})=>{p('#b9c0c8',10,38,54,38,54,62,10,62);p('#fff',10,38,50,38,50,60,10,60);e('#c8102e',25,47,5.5,5);e('#c8102e',35,47,5.5,5);p('#c8102e',19.6,49,40.4,49,30,59)}),
  ammo:spr(({p})=>{for(let i=0;i<4;i++){const x=12+i*11;p('#8f1c2e',x,40,x+8,40,x+8,57,x,57);p('#d8283f',x,40,x+4,40,x+4,57,x,57);p('#b88a2a',x,55,x+8,55,x+8,63,x,63);p('#ecc860',x,55,x+3,55,x+3,63,x,63)}}),
- shell:spr(({p})=>{p('#8f1c2e',23,22,41,22,41,52,23,52);p('#d8283f',23,22,32,22,32,52,23,52);p('#b88a2a',22,48,42,48,42,63,22,63);p('#ecc860',22,48,30,48,30,63,22,63)}),
- shells:spr(({p})=>{for(const x of[10,36]){p('#8f1c2e',x,22,x+18,22,x+18,52,x,52);p('#d8283f',x,22,x+9,22,x+9,52,x,52);p('#b88a2a',x-1,48,x+19,48,x+19,63,x-1,63);p('#ecc860',x-1,48,x+7,48,x+7,63,x-1,63)}}),
  mem:spr(({p,e})=>{e('#2a5bff40',32,34,28,28);p('#0c2fb0',32,10,52,22,52,46,32,58,12,46,12,22);p('#3f74ff',12,22,32,34,32,58,12,46);p('#a9c4ff',32,10,52,22,32,34,12,22);p('#fff',26,20,32,17,38,20,32,24)})};
 const EN={husk:{hp:60,sp:1.55,dmg:10,sc:1,pts:100},spit:{hp:42,sp:1,dmg:9,sc:.8,pts:150,z:.16},brute:{hp:185,sp:1.15,dmg:24,sc:1.12,pts:400}};
 
@@ -138,8 +136,8 @@ let map=new Map(),ents=[],bits=[],P,G;
 const key=(x,y)=>(x+5e5)*1e6+y+5e5,at=(x,y)=>map.get(key(x,y));
 const put=(x,y,k,o)=>{const q=key(x,y);if(!map.has(q))map.set(q,{k,x,y,tx:0,ax:0,o:0,op:0,s:now,sn:0,e:null,...o})};
 const fresh=()=>({hp:100,am:24,kills:0,doors:0,cool:0,flash:0,kick:0,hurt:0,next:9});
-// Every 25 kills is a step: more creatures at once, sooner, quicker, nastier. After five steps it stays there, so a careful player can go on for hours.
-const lvl=()=>Math.min(5,Math.floor(G.kills/25)),most=()=>3+lvl(),gap=()=>7*Math.pow(.95,lvl()),pace=()=>1+lvl()*.04;
+// Pace works like Tetris: every 10 kills is a step. More creatures at once, sooner, quicker, nastier. It never ends.
+const lvl=()=>Math.floor(G.kills/10),most=()=>Math.min(20,3+lvl()),gap=()=>Math.max(.8,7*Math.pow(.86,lvl())),pace=()=>Math.min(1.9,1+lvl()*.045);
 const alive=()=>{let n=0;for(const e of ents)if(EN[e.t]&&!e.die)n++;return n};
 const breed=()=>{const q=R(),n=lvl();return n>1&&q<Math.min(.4,.05+n*.03)?'brute':n>0&&q<.42+Math.min(.15,n*.02)?'spit':'husk'};
 function stamp(x,y,dx,dy,from){
@@ -158,8 +156,8 @@ function stamp(x,y,dx,dy,from){
  for(let a=2;a<D;a++)for(let b=lo;b<=hi;b++)spots.push([a,b]);
  const isP=(a,b)=>pil&&(a===2||a===D-2)&&(b===lo+1||b===hi-1);
  const pick=()=>{for(let i=0;i<9;i++){const s=spots.splice(ri(0,spots.length-1),1)[0];if(s&&!isP(...s))return s}return[D-1,fd]};
- if(G.on){const n=ri(0,1)+(Wd*D>42?1:0);for(let i=0;i<n;i++)foe(w,...pick(),T);
-  if(R()<.35)w(...pick(),FLOOR,{tx:T,e:'ammo'});if(R()<.15)w(...pick(),FLOOR,{tx:T,e:'med'})}
+ if(G.on){const n=ri(0,1+Math.min(5,Math.floor(lvl()/2)))+(Wd*D>42?1:0);for(let i=0;i<n;i++)foe(w,...pick(),T);
+  if(R()<.6)w(...pick(),FLOOR,{tx:T,e:'ammo'});if(R()<.2)w(...pick(),FLOOR,{tx:T,e:'med'})}
  for(let a=0;a<D;a++){for(let b=lo;b<=hi;b++)w(a,b,isP(a,b)&&(a||b)?WALL:FLOOR,{tx:T});a===s1?portal(a,lo-1,ox):w(a,lo-1,WALL,{tx:T});a===s2?portal(a,hi+1,ox):w(a,hi+1,WALL,{tx:T})}
  for(let b=lo-1;b<=hi+1;b++){b===fd?portal(D,b,ax):w(D,b,WALL,{tx:T});w(-1,b,WALL,{tx:T})}}
 function foe(w,a,b,tx){w(a,b,FLOOR,{tx,e:breed()})}
@@ -269,9 +267,7 @@ function hurt(d){if(mode!=='play')return;G.hp-=d;G.hurt=1;snd({f:170,f2:60,t:.25
 function doorAhead(){cast(Math.cos(P.a),Math.sin(P.a));return hit.c&&hit.d<=2.3&&hit.c.k===DOOR&&!hit.c.op}
 function use(){if(mode!=='play')return;cast(Math.cos(P.a),Math.sin(P.a));const c=hit.c;if(!c||hit.d>2.3||c.k!==DOOR)return;open(c)}
 function open(c){if(!c.op){c.op=1;G.doors++;snd({n:1,f:900,f2:140,t:.45,v:.25});snd({f:90,f2:55,t:.4,v:.1})}}
-// Every creature leaves something where it falls, shells or health by the toss of a coin. The big ones leave more.
-function reward(e){const big=e.t==='brute',med=R()<.5;add(med?'med':'ammo',e.x,e.y,{n:big?2:1})}
-function kill(e){e.die=.001;G.kills++;voice(e,1.3,1.5);reward(e);for(let i=0;i<14;i++)bits.push({x:e.x,y:e.y,z:R()*.7,vx:(R()-.5)*3,vy:(R()-.5)*3,vz:R()*2.4,t:.7+R()*.4,c:R()<.5?0xff2e10c8:0xff3a1f2c})}
+function kill(e){e.die=.001;G.kills++;voice(e,1.3,1.5);if(R()<.06)add('med',e.x,e.y);for(let i=0;i<14;i++)bits.push({x:e.x,y:e.y,z:R()*.7,vx:(R()-.5)*3,vy:(R()-.5)*3,vz:R()*2.4,t:.7+R()*.4,c:R()<.5?0xff2e10c8:0xff3a1f2c})}
 function shoot(){if(G.cool>0)return;want=0;const melee=G.am<1;G.cool=melee?.5:.72;G.kick=1;if(melee)snd({n:1,f:500,t:.12,v:.2});else{G.am--;G.flash=1;snd({n:1,f:3200,f2:110,t:.42,v:.5});snd({f:120,f2:38,t:.25,v:.25})}
  const co=Math.cos(P.a),si=Math.sin(P.a),T=[];for(const e of ents)if(EN[e.t]&&!e.die){const dx=e.x-P.x,dy=e.y-P.y,d=dx*co+dy*si;if(d>.1&&(!melee||d<1.6))T.push([d,(dy*co-dx*si)/d,e])}T.sort((a,b)=>a[0]-b[0]);
  for(let i=0;i<(melee?1:8);i++){const s=melee?0:(R()-.5)*.17;cast(co-si*s,si+co*s);const wall=hit.d;for(const[d,k,e]of T){if(e.die||d>wall)continue;if(Math.abs(k-s)<.3*EN[e.t].sc/d+(melee?.4:.015)){e.hp-=melee?22:12;e.hit=1;bits.push({x:e.x,y:e.y,z:.5,vx:(R()-.5)*2,vy:(R()-.5)*2,vz:1+R(),t:.5,c:0xff2e10c8});if(e.hp<=0)kill(e);break}}}}
@@ -291,8 +287,8 @@ function step(dt){
     if(!n.chg){if(d<11&&n.see){n.chg=.55;snd({f:260,f2:980,t:.5,v:.16*near(n.x,n.y)+.02,w:'triangle',pan:side(n.x,n.y)})}}
     else if((n.chg-=dt)<=0){n.chg=0;n.cd=(2.2+R()*1.1)/pace();if(n.see){add('bolt',n.x+px0*.4,n.y+py0*.4,{vx:px0*2.7,vy:py0*2.7});snd({f:640,f2:200,t:.2,v:.08,w:'sine',pan:side(n.x,n.y)})}}}else if(d<1.25&&(n.see=sees(n))){n.cd=n.t==='brute'?1.3:.9;voice(n,1.2,1.4);hurt(E.dmg)}}}
   else if(n.t==='bolt'){n.x+=n.vx*dt;n.y+=n.vy*dt;if(d<.32){n.gone=1;hurt(EN.spit.dmg)}else if(solid(Math.floor(n.x),Math.floor(n.y)))n.gone=1}
-  else if(d<.65){if(n.t==='med'?G.hp>=100:G.am>=MAX)continue;n.gone=1;snd({f:520,f2:1040,t:.16,v:.09,w:'triangle'});
-   if(n.t==='med')G.hp=Math.min(100,G.hp+(n.n||25));else G.am=Math.min(MAX,G.am+(n.n||8));}}
+  else if(d<.65){if(n.t==='med'&&G.hp>=100)continue;n.gone=1;snd({f:520,f2:1040,t:.16,v:.09,w:'triangle'});
+   if(n.t==='med')G.hp=Math.min(100,G.hp+25);else G.am+=8;}}
  ents=ents.filter(n=>!n.gone&&n.die<1);
  if((flowT-=dt)<=0){flowT=.2;const q=flow();if((G.next-=.2)<=0)arrive(q)}}
 
@@ -308,8 +304,8 @@ function draw(){
   const c=hit.c,T=c.k===DOOR?DT.t:c.k===EXIT?ET.t:hit.side?WT[c.tx].d:WT[c.tx].t,u=cl(Math.floor(hit.u*64),0,63),h=F/d,top=mid-h/2,s=Math.min(256,Math.round(lit(d)*fl)),y0=Math.max(0,Math.ceil(top)),y1=Math.min(H,Math.ceil(top+h)),st=64/h;
   let v=(y0-top)*st,o=y0*W+i;for(let y=y0;y<y1;y++,v+=st,o+=W)buf[o]=mix(T[(v&63)<<6|u],s)}
  const L=[];for(const e of ents){const dx=e.x-P.x,dy=e.y-P.y,d=dx*co+dy*si;if(d>.15&&d<FAR)L.push([d,(dy*co-dx*si)/d,e])}L.sort((a,b)=>b[0]-a[0]);
- for(const[d,k,e]of L){const E=EN[e.t],sc=E?E.sc*.92:e.t==='bolt'?.3:e.n<11?.3:.42,z=(E?.z||0)+(e.t==='bolt'?.36:e.t==='mem'?.2+Math.sin(now*3)*.04:0)+(e.t==='spit'?Math.sin(now*2.4+e.p)*.05:0);
-  const h=F*sc/d,X=W/2*(1+k/PL),bot=mid+F*(.5-z)/d,T=SP[e.t==='ammo'&&e.n?(e.n>1?'shells':'shell'):e.t],s=e.t==='bolt'?256:lit(d),flip=E&&e.t!=='spit'&&Math.floor(now*3.2+e.p)%2;
+ for(const[d,k,e]of L){const E=EN[e.t],sc=E?E.sc*.92:e.t==='bolt'?.3:e.t==='mem'?.42:.42,z=(E?.z||0)+(e.t==='bolt'?.36:e.t==='mem'?.2+Math.sin(now*3)*.04:0)+(e.t==='spit'?Math.sin(now*2.4+e.p)*.05:0);
+  const h=F*sc/d,X=W/2*(1+k/PL),bot=mid+F*(.5-z)/d,T=SP[e.t],s=e.t==='bolt'?256:lit(d),flip=E&&e.t!=='spit'&&Math.floor(now*3.2+e.p)%2;
   const x0=Math.floor(X-h/2),y0=Math.floor(bot-h),st=64/h;
   for(let x=Math.max(0,x0),xe=Math.min(W,x0+h);x<xe;x++){if(d>zb[x])continue;let u=cl(Math.floor((x-x0)*st),0,63);if(flip)u=63-u;for(let y=Math.max(0,y0),ye=Math.min(H,y0+h);y<ye;y++){const v=cl(Math.floor((y-y0)*st),0,63),p=T[v<<6|u];if(p>>>24<120||(e.die&&NOI[v<<6|u]<e.die))continue;buf[y*W+x]=e.hit>.5||(e.chg>0&&Math.floor(now*12)%2)?0xffffffff:mix(p,s)}}}
  for(const b of bits){const dx=b.x-P.x,dy=b.y-P.y,d=dx*co+dy*si;if(d<.2||d>FAR)continue;const X=Math.floor(W/2*(1+(dy*co-dx*si)/d/PL)),Y=Math.floor(mid+F*(.5-b.z)/d),q=Math.max(1,Math.round(F*.03/d));if(X<0||X>=W||d>zb[X])continue;for(let y=Math.max(0,Y);y<Math.min(H,Y+q);y++)for(let x=X;x<Math.min(W,X+q);x++)buf[y*W+x]=b.c}
